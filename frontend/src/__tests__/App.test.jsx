@@ -1,9 +1,10 @@
+
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import App from '../App.jsx';
 import * as api from '../services/api.js';
 
-// Mock api
+// Mock API
 vi.mock('../services/api.js');
 
 describe('App', () => {
@@ -18,9 +19,13 @@ describe('App', () => {
   });
 
   it('renders task list after load', async () => {
-    const mockTasks = [{ id: '1', title: 'Test Task', completed: false, createdAt: '2024-01-01' }];
+    const mockTasks = [
+      { id: '1', title: 'Test Task', completed: false, createdAt: '2024-01-01' }
+    ];
+
     api.getTasks.mockResolvedValueOnce(mockTasks);
     render(<App />);
+
     await waitFor(() => {
       expect(screen.getByText('Test Task')).toBeInTheDocument();
     });
@@ -28,10 +33,17 @@ describe('App', () => {
 
   it('adds new task', async () => {
     api.getTasks.mockResolvedValueOnce([]);
-    api.createTask.mockResolvedValueOnce({ id: '1', title: 'New Task', completed: false });
+    api.createTask.mockResolvedValueOnce({
+      id: '1',
+      title: 'New Task',
+      completed: false
+    });
+
     render(<App />);
 
-    await waitFor(() => expect(screen.queryByText('Loading tasks...')).not.toBeInTheDocument());
+    await waitFor(() =>
+      expect(screen.queryByText('Loading tasks...')).not.toBeInTheDocument()
+    );
 
     const input = screen.getByPlaceholderText('Enter task title...');
     fireEvent.change(input, { target: { value: 'New Task' } });
@@ -44,14 +56,25 @@ describe('App', () => {
   });
 
   it('toggles task completion', async () => {
-    const mockTasks = [{ id: '1', title: 'Toggle Task', completed: false }];
+    const mockTasks = [
+      { id: '1', title: 'Toggle Task', completed: false }
+    ];
+
     api.getTasks.mockResolvedValueOnce(mockTasks);
-    api.toggleTask.mockResolvedValueOnce({ ...mockTasks[0], completed: true });
+    api.toggleTask.mockResolvedValueOnce({
+      ...mockTasks[0],
+      completed: true
+    });
+
     render(<App />);
 
-    await waitFor(() => expect(screen.getByText('Toggle Task')).toBeInTheDocument());
+    await waitFor(() =>
+      expect(screen.getByText('Toggle Task')).toBeInTheDocument()
+    );
 
-    const checkboxBtn = screen.getAllByRole('button')[0]; // First task checkbox
+    const taskContainer = screen.getByText('Toggle Task').parentElement;
+    const checkboxBtn = taskContainer.previousElementSibling;
+
     fireEvent.click(checkboxBtn);
 
     await waitFor(() => {
@@ -60,12 +83,18 @@ describe('App', () => {
   });
 
   it('deletes task', async () => {
-    const mockTasks = [{ id: '1', title: 'Delete Task', completed: false }];
+    const mockTasks = [
+      { id: '1', title: 'Delete Task', completed: false }
+    ];
+
     api.getTasks.mockResolvedValueOnce(mockTasks);
     api.deleteTask.mockResolvedValueOnce();
+
     render(<App />);
 
-    await waitFor(() => expect(screen.getByText('Delete Task')).toBeInTheDocument());
+    await waitFor(() =>
+      expect(screen.getByText('Delete Task')).toBeInTheDocument()
+    );
 
     fireEvent.click(screen.getByText('Delete'));
 
@@ -80,6 +109,7 @@ describe('App', () => {
       { id: '1', title: 'Active Task', completed: false },
       { id: '2', title: 'Completed Task', completed: true }
     ];
+
     api.getTasks.mockResolvedValueOnce(mockTasks);
     render(<App />);
 
